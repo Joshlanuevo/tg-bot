@@ -1,7 +1,7 @@
 import { Bot, InlineKeyboard } from 'grammy';
 import { config } from './config.js';
 
-export const bot = new Bot(config.bot.token);
+export const bot = new Bot(config.bot.token());
 
 bot.command('start', async (ctx) => {
   const keyboard = new InlineKeyboard().webApp('Open app', config.bot.webAppUrl);
