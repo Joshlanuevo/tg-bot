@@ -46,6 +46,11 @@ const server = app.listen(config.port, () => {
 
 // Long polling in development only; production on AWS should use webhooks.
 if (config.env === 'development') {
+  if (!config.bot.webAppUrl.startsWith('https://')) {
+    console.warn(
+      `[bot] WEBAPP_URL is ${config.bot.webAppUrl} - Telegram requires HTTPS for Mini App buttons, so /start will not show one`
+    );
+  }
   bot.start({
     onStart: (info) => console.log(`[bot] @${info.username} started (long polling)`),
   });
