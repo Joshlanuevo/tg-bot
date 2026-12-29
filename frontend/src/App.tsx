@@ -1,17 +1,7 @@
-import { useEffect, useState } from 'react';
-
-type Health = { status: string; db: string; redis: string };
+import { useAuth } from './hooks/useAuth';
 
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then(setHealth)
-      .catch((e: Error) => setError(e.message));
-  }, []);
+  const auth = useAuth();
 
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col gap-6 p-6">
@@ -20,20 +10,44 @@ export default function App() {
         <p className="text-sm opacity-60">Telegram Mini App</p>
       </header>
 
-      <section className="rounded-xl border border-black/10 p-4 dark:border-white/15">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wide opacity-60">
-          Backend status
-        </h2>
-        {error && <p className="text-sm text-red-500">API unreachable: {error}</p>}
-        {!error && !health && <p className="text-sm opacity-60">Checking…</p>}
-        {health && (
-          <ul className="space-y-1 text-sm">
-            <li>API: <span className="font-mono">{health.status}</span></li>
-            <li>MySQL: <span className="font-mono">{health.db}</span></li>
-            <li>Redis: <span className="font-mono">{health.redis}</span></li>
-          </ul>
-        )}
-      </section>
+      {auth.status === 'loading' && <p className="text-sm opacity-60">Signing you in…</p>}
+
+      {auth.status === 'error' && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+          <p className="text-sm text-red-500">{auth.message}</p>
+        </div>
+      )}
+
+      {auth.status === 'authenticated' && (
+        <section className="rounded-xl border border-black/10 p-4 dark:border-white/15">
+          <div className="flex items-center gap-3">
+            {auth.user.photoUrl && (
+              <img src={auth.user.photoUrl} alt="" className="size-12 rounded-full" />
+            )}
+            <div>
+              <p className="font-medium">
+                {auth.user.firstName} {auth.user.lastName ?? ''}
+              </p>
+              {auth.user.username && (
+                <p className="text-sm opacity-60">@{auth.user.username}</p>
+              )}
+            </div>
+          </div>
+
+          <dl className="mt-4 space-y-1 text-sm">
+            <div className="flex justify-between">
+              <dt className="opacity-60">Role</dt>
+              <dd className="font-mono">{auth.user.role}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="opacity-60">Permissions</dt>
+              <dd className="text-right font-mono text-xs">
+                {auth.user.permissions.join(', ') || '—'}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
     </main>
   );
 }
