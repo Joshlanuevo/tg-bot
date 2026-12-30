@@ -6,6 +6,8 @@ import { pingDb } from './db.js';
 import { pingRedis } from './redis.js';
 import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
+import { walletRouter } from './routes/wallet.js';
+import { withdrawalRouter, adminWithdrawalRouter } from './routes/withdrawals.js';
 
 const app = express();
 
@@ -30,6 +32,9 @@ app.get(['/health', '/api/health'], async (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/me', meRouter);
+app.use('/api/wallet', walletRouter);
+app.use('/api/withdrawals', withdrawalRouter);
+app.use('/api/admin/withdrawals', adminWithdrawalRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'not_found' });

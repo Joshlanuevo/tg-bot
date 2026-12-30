@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx src/migrate.ts",
     "db:reset": "docker compose -f ../docker-compose.yml down -v && docker compose -f ../docker-compose.yml up -d",
-    "test:withdrawals": "tsx scripts/test-withdrawals.ts"
+    "test:withdrawals": "tsx scripts/test-withdrawals.ts",
+    "test:api": "tsx scripts/test-api.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",
