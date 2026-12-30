@@ -283,8 +283,12 @@ export async function markProcessing(
   }
 }
 
-/** Provider confirmed the payout: the held money leaves the wallet for good. */
-export async function completeWithdrawal(withdrawalId: number): Promise<void> {
+/**
+ * Provider confirmed the payout: the held money leaves the wallet for good.
+ * Returns false when the withdrawal was already completed, so a replayed
+ * webhook can be reported as a no-op rather than as fresh work.
+ */
+export async function completeWithdrawal(withdrawalId: number): Promise<boolean> {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -306,6 +310,7 @@ export async function completeWithdrawal(withdrawalId: number): Promise<void> {
       await recordEvent(conn, withdrawalId, row.status, 'completed', 'provider');
     }
     await conn.commit();
+    return row !== null;
   } catch (err) {
     await conn.rollback();
     throw err;
@@ -314,12 +319,15 @@ export async function completeWithdrawal(withdrawalId: number): Promise<void> {
   }
 }
 
-/** Payout failed: the hold is released and the user can spend the money again. */
+/**
+ * Payout failed: the hold is released and the user can spend the money again.
+ * Returns false when the withdrawal had already failed.
+ */
 export async function failWithdrawal(
   withdrawalId: number,
   failureCode: string,
   failureMessage: string
-): Promise<void> {
+): Promise<boolean> {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -341,6 +349,7 @@ export async function failWithdrawal(
       await recordEvent(conn, withdrawalId, row.status, 'failed', 'provider', undefined, failureCode);
     }
     await conn.commit();
+    return row !== null;
   } catch (err) {
     await conn.rollback();
     throw err;

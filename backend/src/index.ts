@@ -8,11 +8,15 @@ import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
 import { walletRouter } from './routes/wallet.js';
 import { withdrawalRouter, adminWithdrawalRouter } from './routes/withdrawals.js';
+import { webhookRouter } from './routes/webhooks.js';
 
 const app = express();
 
 app.set('trust proxy', 1);
 app.use(cors({ origin: config.corsOrigin, credentials: true }));
+// Mounted before express.json: webhook signatures need the raw body.
+app.use('/api/webhooks', webhookRouter);
+
 app.use(express.json({ limit: '64kb' }));
 
 app.get(['/health', '/api/health'], async (_req, res) => {
